@@ -1,7 +1,9 @@
 param(
     [string]$XamppRoot = 'C:\xampp',
     [string]$TaskName = 'Vengg3 Telegram Daily Schedule',
-    [switch]$Enable
+    [switch]$Enable,
+    [string]$PhpPath = '',
+    [string]$AppRoot = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,8 +12,8 @@ $principalCheck = [Security.Principal.WindowsPrincipal]::new($identity)
 if (-not $principalCheck.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'Run this script from an elevated PowerShell (Run as administrator).'
 }
-$php = Join-Path $XamppRoot 'php\php.exe'
-$script = Join-Path $XamppRoot 'htdocs\vengg3\backend\cron\daily_notify.php'
+$php = if ($PhpPath) { $PhpPath } else { Join-Path $XamppRoot 'php\php.exe' }
+$script = if ($AppRoot) { Join-Path $AppRoot 'backend\cron\daily_notify.php' } else { Join-Path $XamppRoot 'htdocs\vengg3\backend\cron\daily_notify.php' }
 if (-not (Test-Path -LiteralPath $php -PathType Leaf)) { throw "PHP not found: $php" }
 if (-not (Test-Path -LiteralPath $script -PathType Leaf)) { throw "Notification script not found: $script" }
 

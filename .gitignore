@@ -28,6 +28,7 @@ lerna-debug.log*
 # Environment Variables (ไฟล์เก็บรหัสผ่านและค่าติดตั้ง)
 # ==========================================
 .env
+.env.standalone
 .env.local
 .env.*.local
 .env.development
@@ -88,6 +89,7 @@ backend/.initial-admin-password
 backend/.rnd
 backend/storage/document-templates/
 backend/storage/security/
+backend/storage/install/
 backend/src/Config/credential-*
 backend/src/config/db-setup-*
 deploy/legacy-migration/*.local.php

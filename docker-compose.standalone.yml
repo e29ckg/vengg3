@@ -1,0 +1,63 @@
+# Used by the Windows installer; all application data lives in named volumes.
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Missing DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: vengg_db
+      MYSQL_USER: vengg_app
+      MYSQL_PASSWORD: ${DB_PASS:?Missing DB_PASS}
+      TZ: Asia/Bangkok
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment: &app-environment
+      TZ: Asia/Bangkok
+      DB_HOST: db
+      DB_NAME: vengg_db
+      DB_USER: vengg_app
+      DB_PASS: ${DB_PASS:?Missing DB_PASS}
+    volumes:
+      - avatars:/var/www/html/vengg3/backend/public/uploads/avatars
+      - google_credentials:/var/www/html/vengg3/backend/src/Config
+      - document_templates:/var/www/html/vengg3/backend/storage/document-templates
+      - security_state:/var/www/html/vengg3/backend/storage/security
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  cron-notifier:
+    build: ./backend
+    environment: *app-environment
+    volumes:
+      - google_credentials:/var/www/html/vengg3/backend/src/Config
+    command: sh -c "while true; do php /var/www/html/vengg3/backend/cron/daily_notify.php; sleep 60; done"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  avatars:
+  google_credentials:
+  document_templates:
+  security_state:

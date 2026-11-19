@@ -47,6 +47,16 @@
 
 ---
 
+## ไฟล์ติดตั้ง Windows สำหรับ Apache + PHP + MySQL ปกติ
+
+รองรับ **ตัวติดตั้งผ่านหน้าเว็บ** ที่ `/vengg3/install-native.php` ตรวจ PHP/extensions ตั้งฐานใหม่หรือเชื่อมฐานเดิม สร้างผู้ดูแล ตรวจ HTTP และล็อกตัวติดตั้งเมื่อเสร็จ ดู [วิธีคอนฟิก Apache/PHP/MySQL และติดตั้งผ่านเว็บ](README_WINDOWS_NATIVE_WEB.md)
+
+สำหรับเครื่องที่ติดตั้ง Apache/PHP/MySQL แยกโดยไม่ใช้ XAMPP หรือ Docker ให้สร้าง ZIP ด้วย PowerShell 7: `pwsh -NoProfile -File .\deploy\build-native.ps1` จะได้ `dist\vengg3-native-windows.zip` ที่รวมหน้าเว็บ build แล้วและ PHP dependencies เครื่องปลายทางแตก ZIP แล้วรัน `Install-Native.cmd` แบบ Administrator เพื่อระบุพาธ Apache/PHP และติดตั้งแอป อ่าน [คู่มือติดตั้ง Apache + PHP + MySQL บน Windows](README_WINDOWS_NATIVE.md)
+
+## ไฟล์ติดตั้ง Windows ด้วย Docker
+
+สร้างชุดติดตั้งด้วย `powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy\build-standalone.ps1` จะได้ `dist\vengg3-standalone-windows.zip` สำหรับแจก เครื่องปลายทางติดตั้ง Docker Desktop (Linux containers) แล้วแตก ZIP และเปิด `Install.cmd` เพื่อติดตั้งฐานข้อมูลและตั้งผู้ดูแลครั้งแรก ใช้ `Start.cmd` / `Stop.cmd` เพื่อเริ่มและหยุดระบบ อ่านรายละเอียดใน [คู่มือติดตั้ง Windows แบบไม่ใช้ XAMPP](README_WINDOWS_STANDALONE.md)
+
 ## การติดตั้งด้วย Docker
 
 1. คัดลอก `.env.example` เป็น `.env` ที่ root แล้วตั้ง `DB_ROOT_PASSWORD` และ `DB_PASS` เป็นรหัสใหม่ที่คาดเดายาก (`DB_USER` เป็นบัญชีเฉพาะแอป)

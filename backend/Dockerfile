@@ -1,7 +1,7 @@
 FROM php:8.2-apache
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    unzip libzip-dev curl \
-    && docker-php-ext-install pdo_mysql zip \
+    unzip libzip-dev libonig-dev curl \
+    && docker-php-ext-install pdo_mysql zip mbstring \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 

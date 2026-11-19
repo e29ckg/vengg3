@@ -6,6 +6,37 @@ on:
 permissions:
   contents: read
 jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Test installer lifecycle without Docker
+        shell: powershell
+        run: .\deploy\tests\standalone.test.ps1
+      - name: Test native Apache installer configuration
+        shell: powershell
+        run: .\deploy\tests\native.test.ps1
+      - name: Build installation ZIP
+        shell: powershell
+        run: .\deploy\build-standalone.ps1
+      - uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, curl, mbstring, fileinfo, zip, openssl
+          tools: composer
+          coverage: none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Build native installation ZIP
+        shell: pwsh
+        run: .\deploy\build-native.ps1
+      - name: Verify native ZIP contents
+        shell: powershell
+        run: .\deploy\tests\native.test.ps1 -Archive .\dist\vengg3-native-windows.zip
+      - name: Test native web installer security
+        shell: powershell
+        run: php .\deploy\tests\native-web-test.php
   php:
     runs-on: ubuntu-latest
     strategy:
@@ -23,6 +54,7 @@ jobs:
       - run: find backend/src backend/public backend/bin backend/cron deploy -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php backend/vendor/phpunit/phpunit/phpunit -c backend/phpunit.xml
       - run: php backend/tests/legacy-migration-test.php
+      - run: php deploy/tests/native-web-test.php
       - run: php -d disable_functions=curl_init backend/tests/ven-command-status-test.php
   frontend:
     runs-on: ubuntu-latest
