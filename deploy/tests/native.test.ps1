@@ -21,7 +21,8 @@ if ($Archive) {
     $zip = [IO.Compression.ZipFile]::OpenRead([IO.Path]::GetFullPath($Archive))
     try {
         $names = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
-        foreach ($required in @('Install-Native.cmd', 'deploy/native/install.ps1', 'deploy/native/apache-config.ps1',
+        Assert-True ('vengg3-native/Install-Native.cmd' -notin $names) 'ZIP includes the removed CMD installer.'
+        foreach ($required in @('README_WINDOWS_NATIVE.md', 'README_WINDOWS_NATIVE_WEB.md', 'deploy/native/apache-config.ps1',
             'payload/index.html', 'payload/.htaccess', 'payload/install-native.php',
             'payload/deploy/native/web-checks.php', 'payload/deploy/setup-database.php', 'payload/backend/vendor/autoload.php',
             'payload/backend/public/uploads/.htaccess', 'payload/backend/resources/templates/duty_report_form.docx')) {

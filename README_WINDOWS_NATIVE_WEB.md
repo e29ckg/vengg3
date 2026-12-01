@@ -1,4 +1,4 @@
-# คอนฟิก Apache/PHP/MySQL และติดตั้ง Vengg3 ผ่านหน้าเว็บ
+# คอนฟิก Apache/PHP/MySQL และติดตั้ง Vengg3 ผ่านหน้าเว็บ (วิธีหลัก)
 
 คู่มือนี้ใช้ Windows โดยลง Apache, PHP และ MySQL แยกกัน ใช้ `vengg3-native-windows.zip` ซึ่งรวมหน้าเว็บที่ build แล้วและ PHP dependencies เครื่องปลายทางไม่ต้องมี Node.js, Composer, XAMPP หรือ Docker ต้องตั้ง Apache ให้รัน PHP ได้ก่อน จึงเปิดหน้าติดตั้งผ่านเว็บได้
 
