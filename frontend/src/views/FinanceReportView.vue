@@ -63,7 +63,7 @@
             
             <th colspan="3">ระยะเวลาปฏิบัติงาน</th>
 
-            <th rowspan="2" width="8%">จำนวนเงิน<br>(บาท)</th>
+            <th rowspan="2" width="8%" class="text-end">จำนวนเงิน<br>(บาท)</th>
             <th rowspan="2" width="8%">วัน เดือน ปี<br>ที่รับเงิน</th>
             <th rowspan="2" width="5%">ลายมือชื่อ<br>ผู้รับเงิน</th>
             <th rowspan="2" width="5%">หมายเหตุ</th>
@@ -84,7 +84,7 @@
           <tr v-for="(item, index) in reportData" :key="index">
             <td>{{ index + 1 }}</td>
             <td contenteditable="true" class="text-start px-2">{{item.prefix_name }}{{ item.first_name }} {{ item.last_name }}</td>
-            <td contenteditable="true">{{ item.rate_per_day }}</td>
+            <td contenteditable="true">{{ formatAmount(item.rate_per_day) }}</td>
 
             <td contenteditable="true" v-for="day in monthInfo.total_days" :key="day" 
                 class="p-0 align-middle"
@@ -96,7 +96,7 @@
             <td contenteditable="true">{{ countHolidays(item.work_dates) || '-' }}</td>
             <td contenteditable="true"></td>
             
-            <td class="fw-bold" contenteditable="true">{{ (item.total_days * item.rate_per_day).toLocaleString() }}</td>
+            <td class="fw-bold text-end" contenteditable="true">{{ formatAmount(item.total_days * item.rate_per_day) }}</td>
             <td class="text-start px-2" style="font-size: 0.85rem;" contenteditable="true"></td>
             <td contenteditable="true"></td> <td contenteditable="true">{{ item.remark || '' }}</td>
           </tr>
@@ -104,23 +104,26 @@
         <tfoot>
           <tr class="fw-bold bg-light">
             <td :colspan="6 + monthInfo.total_days" class="text-end pe-3" contenteditable="true">รวมเงินทั้งสิ้น ({{ numberToThaiBaht(totalAmount) }})</td>
-            <td contenteditable="true">{{ totalAmount.toLocaleString() }}</td>
+            <td class="text-end" contenteditable="true">{{ formatAmount(totalAmount) }}</td>
             <td colspan="3"></td>
           </tr>
         </tfoot>
       </table>
 
-      <div class="row mt-5 pt-4 text-center">
-        <div class="col-6">
-          <p class="mb-2" contenteditable="true">(ลงชื่อ).......................................................ผู้จ่ายเงิน</p>
-          <p class="mb-1 fw-bold " contenteditable="true">({{ getActiveSigner('finances').name }})</p>
-          <p class="small text-muted " contenteditable="true">{{ getActiveSigner('finances').position }}</p>
+      <div class="payment-footer">
+        <p class="payment-total" contenteditable="true">รวมเงินจ่ายทั้งสิ้น {{ formatAmount(totalAmount) }} บาท (ตัวอักษร) {{ numberToThaiBaht(totalAmount) }}</p>
+        <p class="payment-certification" contenteditable="true">ขอรับรองว่า ผู้มีรายชื่อข้างต้นปฏิบัติงานนอกเวลาจริง</p>
+        <div class="payment-certifier signature-block">
+          <p class="signature-line" contenteditable="true"><span>ลงชื่อ</span><span class="signature-space"></span><span>ผู้รับรองการปฏิบัติงาน</span></p>
+          <p contenteditable="true">({{ getActiveSigner('directors').name }})</p>
+          <p contenteditable="true">{{ getActiveSigner('directors').position }}</p>
         </div>
-        <div class="col-6">
-          <p class="mb-2" contenteditable="true">(ลงชื่อ).......................................................ผู้อนุมัติ</p>
-          <p class="mb-1 fw-bold " contenteditable="true">({{ getActiveSigner('admins').name }})</p>
-          <p class="small text-muted " contenteditable="true">{{ getActiveSigner('admins').position }}</p>
+        <div class="payment-payer signature-block">
+          <p class="signature-line" contenteditable="true"><span>ลายมือชื่อ</span><span class="signature-space"></span><span>ผู้จ่ายเงิน</span></p>
+          <p contenteditable="true">({{ getActiveSigner('finances').name }})</p>
+          <p contenteditable="true">{{ getActiveSigner('finances').position }}</p>
         </div>
+        <p class="payment-note" contenteditable="true">หมายเหตุ ส่วนราชการสามารถเพิ่มเติมรายละเอียดอื่น ๆ ได้ตามความจำเป็นและเหมาะสม</p>
       </div>
 
     </div>
@@ -201,6 +204,11 @@ const formattedMonth = computed(() => {
 const totalAmount = computed(() => {
   return reportData.value.reduce((sum, item) => sum + (item.total_days * item.rate_per_day), 0);
 });
+
+const formatAmount = new Intl.NumberFormat('th-TH', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+}).format;
 
 // 2. เพิ่มฟังก์ชันสำหรับดึงรายการคำสั่งของเดือนนั้นๆ
 const fetchCommandsList = async () => {
@@ -359,10 +367,10 @@ const exportToExcel = () => {
   if (!reportData.value.length) return;
 
   const totalDays = monthInfo.value.total_days || 31;
+  const amountColumn = totalDays + 6;
   const aoa = []; // Array of Arrays สำหรับเก็บข้อมูลแต่ละแถว
 
   const finance = getActiveSigner('finances');
-  const admin = getActiveSigner('admins');
   const director = getActiveSigner('directors');
 
   // ==========================================
@@ -399,7 +407,7 @@ const exportToExcel = () => {
     const rowData = [
       index + 1,
       `${item.prefix_name}${item.first_name} ${item.last_name}`,
-      item.rate_per_day
+      Number(item.rate_per_day)
     ];
 
     // ติ๊กถูกในวันที่ทำงาน (ใน Excel ใช้เครื่องหมาย ✓)
@@ -433,7 +441,7 @@ const footerRow = [];
 
   // 2. ดันช่องว่างไปจนถึงก่อนช่อง "จำนวนเงิน (บาท)"
   // (สมมติว่าช่องจำนวนเงินอยู่คอลัมน์ที่ 3 + totalDays + 2)
-  for (let i = 1; i < 3 + totalDays + 3; i++) {
+  for (let i = 1; i < amountColumn; i++) {
     footerRow.push('');
   }
 
@@ -450,29 +458,44 @@ const footerRow = [];
   const footerRowIndex = aoa.length - 1;
 
   
-  // ต่อท้ายด้วยส่วนลงนาม (Footer)
-  aoa.push([]); // บรรทัดว่าง
-  aoa.push([
-    "", "", // ดันช่องให้ไปอยู่ตรงกลางตารางสวยๆ
-    `(ลงชื่อ).......................................................ผู้จ่ายเงิน`,
-    "", "",
-    `(ลงชื่อ).......................................................ผู้อนุมัติ`
-  ]);
-  aoa.push([
-    "", "",
-    `(${finance.name})`,
-    "", "",
-    `(${admin.name})`
-  ]);
-  aoa.push([
-    "", "",
-    `${finance.position}`,
-    "", "",
-    `${admin.position}`
-  ]);
+  // ใช้ส่วนท้ายเดียวกับเอกสารพิมพ์: ผู้บริหารรับรองด้านซ้าย การเงินจ่ายด้านขวา
+  const lastColumn = totalDays + 9;
+  const payerColumn = Math.ceil((lastColumn + 1) * 0.58);
+  const paymentFooterMerges = [];
+  const appendFooterRow = (left, right) => {
+    const rowIndex = aoa.length;
+    const row = [left];
+    if (right !== undefined) {
+      row[payerColumn] = right;
+      paymentFooterMerges.push(
+        { s: { r: rowIndex, c: 0 }, e: { r: rowIndex, c: payerColumn - 1 } },
+        { s: { r: rowIndex, c: payerColumn }, e: { r: rowIndex, c: lastColumn } }
+      );
+    } else {
+      paymentFooterMerges.push({ s: { r: rowIndex, c: 0 }, e: { r: rowIndex, c: lastColumn } });
+    }
+    aoa.push(row);
+  };
+
+  aoa.push([]);
+  appendFooterRow(`รวมเงินจ่ายทั้งสิ้น ${formatAmount(totalAmount.value)} บาท (ตัวอักษร) ${numberToThaiBaht(totalAmount.value)}`);
+  appendFooterRow('ขอรับรองว่า ผู้มีรายชื่อข้างต้นปฏิบัติงานนอกเวลาจริง');
+  appendFooterRow('ลงชื่อ.......................................................ผู้รับรองการปฏิบัติงาน', 'ลายมือชื่อ.......................................................ผู้จ่ายเงิน');
+  appendFooterRow(`(${director.name})`, `(${finance.name})`);
+  appendFooterRow(director.position, finance.position);
+  appendFooterRow('หมายเหตุ ส่วนราชการสามารถเพิ่มเติมรายละเอียดอื่น ๆ ได้ตามความจำเป็นและเหมาะสม');
 
   // --- สร้าง Worksheet ---
   const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const firstDataRow = footerRowIndex - reportData.value.length;
+  const formatMoneyCell = (r, c) => {
+    ws[XLSX.utils.encode_cell({ r, c })].z = '#,##0.00';
+  };
+  for (let row = firstDataRow; row < footerRowIndex; row++) {
+    formatMoneyCell(row, 2);
+    formatMoneyCell(row, amountColumn);
+  }
+  formatMoneyCell(footerRowIndex, amountColumn);
 
   // ==========================================
   // 2. กำหนดการผสานเซลล์ (Merge Cells) ฉบับอัปเดต
@@ -496,9 +519,7 @@ const footerRow = [];
     { s: { r: offset + 0, c: 3 + totalDays + 4 }, e: { r: offset + 1, c: 3 + totalDays + 4 } }, // วันที่รับเงิน
     { s: { r: offset + 0, c: 3 + totalDays + 5 }, e: { r: offset + 1, c: 3 + totalDays + 5 } }, // ลายมือชื่อ
     { s: { r: offset + 0, c: 3 + totalDays + 6 }, e: { r: offset + 1, c: 3 + totalDays + 6 } }, // หมายเหตุ
-    
-    // ผสานเซลล์แถว Footer "รวมเงินทั้งสิ้น"
-    { s: { r: aoa.length - 1, c: 0 }, e: { r: aoa.length - 1, c: 3 + totalDays + 2 } } 
+    ...paymentFooterMerges
   ];
 // นำค่า footerRowIndex มาใช้กำหนดจุดผสานเซลล์
   merges.push({ 
@@ -531,6 +552,63 @@ const footerRow = [];
 .document-area {
   background: white;
   padding: 20px;
+}
+
+.payment-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas:
+    "total ."
+    "certification ."
+    "certifier payer"
+    "note note";
+  column-gap: 3rem;
+  row-gap: 0.5rem;
+  margin-top: 1.5rem;
+  color: #000;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.payment-footer p {
+  margin: 0;
+}
+
+.payment-total { grid-area: total; }
+.payment-certification { grid-area: certification; }
+.payment-certifier { grid-area: certifier; }
+.payment-payer { grid-area: payer; }
+.payment-note { grid-area: note; }
+
+.signature-block {
+  min-width: 0;
+  text-align: center;
+}
+
+.signature-block p + p {
+  margin-top: 0.25rem;
+}
+
+.signature-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.signature-space {
+  flex: 1;
+  min-width: 2rem;
+  border-bottom: 1px dotted currentColor;
+}
+
+@media screen and (max-width: 767px) {
+  .payment-footer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "total" "certification" "certifier" "payer" "note";
+  }
+
+  .payment-payer { margin-top: 1rem; }
 }
 
 /* =========================================
