@@ -40,12 +40,16 @@ ApiSecurity::enforceMethod($route);
 
 $db = new Database();
 $connection = $db->getConnection();
+require_once __DIR__ . '/../src/Services/SecurityAudit.php';
+SecurityAudit::initialize($connection);
 
 // --- ระบบ Routing ---
 switch ($route) {
     case 'auth/logout':
         $user = AuthMiddleware::checkToken($connection);
         (new User($connection))->revokeSession($user['id']);
+        CookieSession::clear();
+        SecurityAudit::record('LOGOUT', 'AUTH', 'success', $user['id']);
         echo json_encode(['success' => true]);
         break;
     case 'admin/templates/list':
@@ -136,6 +140,7 @@ switch ($route) {
         $data = json_decode(file_get_contents("php://input"), true);
 
         if ((new User($connection))->changePassword($userId, $data['old_password'] ?? null, $data['new_password'] ?? null)) {
+            CookieSession::clear();
             
             echo json_encode(["success" => true, "message" => "Password changed"]);
         } else {

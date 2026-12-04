@@ -81,11 +81,8 @@ const isLoading = ref(true);
 const fetchLogs = async () => {
   isLoading.value = true;
   try {
-    const token = localStorage.getItem('token');
-    const response = await api.get('?route=admin/logs/get', {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    
+    const response = await api.get('?route=admin/logs/get');
+
     // ชี้ไปที่ response.data.data ตามโครงสร้างที่ Backend ส่งมา
     if (response.data && response.data.success) {
       logs.value = response.data.data || [];

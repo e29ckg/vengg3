@@ -1,5 +1,9 @@
 # ติดตั้ง Windows โดยไม่ใช้ XAMPP
 
+การอัปเดตชุดความปลอดภัย 3.0.4 และ cookie session v2: [คู่มือติดตั้งและปรับปรุง](INSTALL_UPDATE.md)
+
+การตั้งค่าหลัง reverse proxy และขั้นตอนอัปเดตตัวจำกัด login: [การจำกัด login และ trusted proxy](backend/LOGIN_SECURITY.md)
+
 ชุดติดตั้งนี้เป็น ZIP พร้อมตัวติดตั้ง PowerShell ใช้ Docker Desktop (Linux containers) เพื่อรัน PHP/Apache, MySQL, Vue/Nginx และงานแจ้งเตือน Telegram โดยไม่ต้องติดตั้ง XAMPP, PHP, MySQL, Node.js หรือ Composer บนเครื่องปลายทาง ไม่ใช่ไฟล์ EXE และยังต้องใช้อินเทอร์เน็ตตอนติดตั้งครั้งแรกเพื่อดาวน์โหลด images และ dependencies
 
 ## สร้างไฟล์ติดตั้งสำหรับแจก

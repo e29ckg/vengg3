@@ -1,5 +1,7 @@
 # 📅 ระบบบริหารจัดการเวรนอกเวลาทำการ (Overtime Shift Management System)
 
+คู่มือติดตั้งและอัปเดตชุดความปลอดภัย 3.0.4: [INSTALL_UPDATE.md](INSTALL_UPDATE.md)
+
 ระบบแอปพลิเคชันบนเว็บ (Web Application) สำหรับจัดการตารางเวรปฏิบัติราชการนอกเวลาทำการของหน่วยงาน ถูกออกแบบมาเพื่อลดความซ้ำซ้อนของการจัดเวร รองรับการจัดเวรแบบลากวาง (Drag & Drop) ระบบขอแลกเปลี่ยนเวรระหว่างเจ้าหน้าที่ การออกรายงานสำหรับการเงิน รวมถึงการแจ้งเตือนและการซิงค์ปฏิทินแบบอัตโนมัติ
 
 ---
@@ -86,7 +88,7 @@
 3. เปิดหน้า `http://localhost:<Apache-port>/vengg3/install.php` กดตรวจสอบความพร้อม แล้วกด **เริ่มติดตั้ง** เมื่อผ่านทุกข้อ หน้าจอจะแสดงขั้นตอนและผลลัพธ์จนเสร็จ หรือเปิด PowerShell ในโฟลเดอร์โปรเจกต์แล้วรัน `powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-xampp.ps1` (ถ้า XAMPP ไม่ได้อยู่ที่ `C:\xampp` ให้เพิ่ม `-XamppRoot 'D:\xampp'`)
 4. สคริปต์จะติดตั้ง Composer dependencies, build Vue ด้วย base path `/vengg3/`, คัดลอกไฟล์ไป `htdocs\vengg3`, ตั้ง Apache rewrite แล้วตรวจหน้าเว็บ, JavaScript, API และการปิดกั้นไฟล์ภายใน
 
-หน้าเว็บ: `http://localhost:<Apache-port>/vengg3/` · API: `http://localhost:<Apache-port>/vengg3/api?route=test` ตัวติดตั้งอ่านพอร์ตจาก `httpd.conf` ให้อัตโนมัติ (XAMPP เครื่องนี้ใช้ `8099`)
+หน้าเว็บ: `http://localhost:<Apache-port>/vengg3/` · API: `http://localhost:<Apache-port>/vengg3/api?route=test` ตัวติดตั้งอ่านพอร์ตจาก `httpd.conf` ให้อัตโนมัติ (ดูพอร์ตจริงจาก `httpd.conf`; เครื่องที่ตั้ง HTTPS localhost ใช้ `https://localhost/vengg3/`)
 
 เมนูตั้งค่าฐานข้อมูลจะสร้างผู้ใช้ `admin` สิทธิ์สูงสุด (`role=9`, สถานะเปิดใช้งาน) เมื่อยังไม่มีผู้ดูแล ให้ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษรในฟอร์ม ระบบเก็บเฉพาะ password hash และคงบัญชีผู้ดูแลเดิมหากมีอยู่แล้ว สำหรับการติดตั้งผ่าน CLI ใช้ `backend/bin/create_admin.php` ตามขั้นตอนด้านบน หลังติดตั้งแล้ว อย่าเปิดโฟลเดอร์โปรเจกต์นี้ผ่าน Apache โดยไม่มีไฟล์ `.htaccess` ที่สคริปต์ติดตั้งให้
 
@@ -108,6 +110,6 @@
 
 รายงานตรวจความปลอดภัยฉบับละเอียดและหลักฐานการกู้คืนเก็บไว้กับผู้ดูแลระบบ การอัปเดตชุดนี้ยกเลิกการใช้งาน token แบบเดิม ทุกคนต้องเข้าสู่ระบบใหม่ และ session ใหม่มีอายุ 8 ชั่วโมง เมื่อเปลี่ยนรหัสผ่านหรือแอดมินเปลี่ยนสิทธิ์/สถานะ บัญชีจะต้องเข้าสู่ระบบใหม่
 
-รหัสผ่านใหม่ต้องอยู่ระหว่าง 12-72 bytes; หากตั้งค่า frontend แยก origin ให้กำหนด `CORS_ALLOWED_ORIGINS` เป็นรายการ origin ที่เชื่อถือได้ คั่นด้วย comma (ไม่ใส่ slash ท้าย URL) ค่าเริ่มต้นยอมรับเฉพาะ Vite development บน localhost/127.0.0.1:5173 ส่วน XAMPP `/vengg3/api` และ Docker frontend proxy ใช้ origin เดียวกัน
+รหัสผ่านใหม่ต้องอยู่ระหว่าง 12-72 bytes; หากตั้งค่า frontend แยก origin ให้กำหนด `CORS_ALLOWED_ORIGINS` เป็นรายการ origin ที่เชื่อถือได้ คั่นด้วย comma (ไม่ใส่ slash ท้าย URL) ค่าเริ่มต้นไม่อนุญาต CORS ข้าม origin; ให้ใช้ same-origin หรือกำหนด allowlist เองสำหรับ development ส่วน XAMPP `/vengg3/api` และ Docker frontend proxy ใช้ origin เดียวกัน
 
 ตรวจ regression ด้วย `php backend/vendor/phpunit/phpunit/phpunit -c backend/phpunit.xml`, `npm --prefix frontend run test:security` และ `powershell -NoProfile -ExecutionPolicy Bypass -File backend/tests/integration/run-security-tests.ps1` (ชุด HTTP ใช้ MariaDB ทดสอบแยกพอร์ต 33307 และ PHP พอร์ต 18099 และล้าง fixture หลังทดสอบ) อย่ารัน `database.sql` ซ้ำบนฐานข้อมูลใช้งานจริง

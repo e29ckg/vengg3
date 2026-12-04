@@ -6,7 +6,8 @@ final class SessionSecurity
     public const TTL = 28800;
     public static function issue(?int $now = null): string
     {
-        return 'v1.' . ($now ?? time()) . '.' . bin2hex(random_bytes(32));
+        // v2 retires every pre-cookie Bearer credential without changing user data.
+        return 'v2.' . ($now ?? time()) . '.' . bin2hex(random_bytes(32));
     }
     public static function fingerprint(string $token): string
     {
@@ -15,7 +16,7 @@ final class SessionSecurity
     }
     public static function valid(string $token, ?int $now = null): bool
     {
-        if (!preg_match('/\Av1\.([0-9]{10})\.[a-f0-9]{64}\z/', $token, $matches)) return false;
+        if (!preg_match('/\Av2\.([0-9]{10})\.[a-f0-9]{64}\z/', $token, $matches)) return false;
         $issued = (int)$matches[1];
         $now ??= time();
         return $issued <= $now + 30 && $issued + self::TTL > $now;

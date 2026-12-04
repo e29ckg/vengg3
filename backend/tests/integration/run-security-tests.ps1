@@ -5,7 +5,7 @@ $fixture = Join-Path $root ('build\security-audit\http-fixture-' + [guid]::NewGu
 $php = Join-Path $XamppRoot 'php\php.exe'
 $mysqlProcess = $null
 $phpProcess = $null
-$variables = @('DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASS','LOGIN_RATE_DIR','SECURITY_TEST_ALLOW_MUTATIONS','SECURITY_TEST_BASE_URL','SECURITY_TEST_FIXTURE')
+$variables = @('DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASS','LOGIN_RATE_DIR','SECURITY_TEST_ALLOW_MUTATIONS','SECURITY_TEST_BASE_URL','SECURITY_TEST_FIXTURE','CORS_ALLOWED_ORIGINS')
 $saved = @{}
 foreach ($variable in $variables) { $saved[$variable] = [Environment]::GetEnvironmentVariable($variable,'Process') }
 function Listening([int]$port) {
@@ -35,6 +35,7 @@ try {
     if($LASTEXITCODE -ne 0){throw 'Fixture setup failed'}
     $runtime=Get-Content (Join-Path $fixture 'runtime.json') -Raw | ConvertFrom-Json
     foreach($property in $runtime.PSObject.Properties) { [Environment]::SetEnvironmentVariable($property.Name,[string]$property.Value,'Process') }
+    $env:CORS_ALLOWED_ORIGINS='http://localhost:5173'
     $env:LOGIN_RATE_DIR=Join-Path $fixture 'limits'
     $phpProcess=Start-Process -FilePath $php -ArgumentList '-d','display_errors=0','-d',('upload_tmp_dir="'+$fixture+'"'),'-d',('sys_temp_dir="'+$fixture+'"'),'-S','127.0.0.1:18099',('-t "'+(Join-Path $root 'backend\public')+'"'),('"'+(Join-Path $PSScriptRoot 'router.php')+'"') -WorkingDirectory $root -RedirectStandardOutput (Join-Path $fixture 'http-stdout.log') -RedirectStandardError (Join-Path $fixture 'http-stderr.log') -WindowStyle Hidden -PassThru
     $deadline=[DateTime]::UtcNow.AddSeconds(10)

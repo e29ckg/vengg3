@@ -28,8 +28,8 @@
 
 <script setup>
 // 1. นำเข้า onMounted เพิ่มเติม
-import { ref, onMounted } from 'vue' 
-import axios from 'axios'
+import { ref } from 'vue'
+import {acceptSession} from '../services/session'
 import { useRouter } from 'vue-router'
 import Swal from '../services/alerts'
 import api from '../services/api'
@@ -39,15 +39,6 @@ const username = ref('')
 const password = ref('')
 const isLoading = ref(false)
 const router = useRouter()
-
-// 🌟 2. เพิ่มส่วน onMounted ตรวจสอบ Token ตอนโหลดหน้าเว็บ
-onMounted(() => {
-  const token = localStorage.getItem('token')
-  if (token) {
-    // ถ้ามี Token อยู่แล้ว ให้เด้งไปหน้า /home ทันที
-    router.push('/home')
-  }
-})
 
 // ฟังก์ชันทำงานเมื่อกดปุ่ม Submit
 const handleLogin = async () => {
@@ -62,14 +53,7 @@ const handleLogin = async () => {
 
     // 2. ถ้า Backend ตอบกลับมาว่า Login สำเร็จ
     if (response.status === 200) {
-      const userData = response.data.user
-      const userToken = response.data.token;
-      
-      // บันทึก Token และสิทธิ์ไว้ในเบราว์เซอร์
-      localStorage.setItem('role', userData.role)
-      localStorage.setItem('username', userData.fullname)
-      localStorage.setItem('token', userToken)
-      localStorage.setItem('avatar', userData.avatar)
+      acceptSession(response.data)
 
       // แสดง Popup สำเร็จ
       Swal.fire({

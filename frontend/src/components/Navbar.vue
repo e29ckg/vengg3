@@ -99,6 +99,7 @@
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '../services/api'
+import {session, clearSession} from '../services/session'
 import Swal from '../services/alerts'
 
 const router = useRouter()
@@ -119,8 +120,7 @@ const systemName = ref('ระบบเวรนอกเวลาทำกา�
 
 // ฟังก์ชันเช็คว่าล็อกอินอยู่หรือไม่
 const checkAuth = () => {
-  const token = localStorage.getItem('token')
-  if (token) {
+  if (session.user) {
     isLoggedIn.value = true
     userName.value = localStorage.getItem('username') || 'ผู้ใช้งาน'
     userRole.value = parseInt(localStorage.getItem('role')) || 0
@@ -252,9 +252,13 @@ const logout = async () => {
       serverUnavailable = error.response?.status !== 401
     }
     // ถ้ากดยืนยัน ค่อยเคลียร์ค่าแล้วเด้งไปหน้า login
-    localStorage.clear()
+    if (serverUnavailable) {
+      await Swal.fire('ออกจากระบบไม่สำเร็จ', 'กรุณาลองใหม่เมื่อเชื่อมต่อเซิร์ฟเวอร์ได้', 'warning')
+      return
+    }
+    clearSession()
     router.push('/login')
-    if (serverUnavailable) await Swal.fire('ออกจากระบบในเครื่องแล้ว', 'เซิร์ฟเวอร์ไม่ตอบกลับ จึงยังยืนยันการยกเลิก session ฝั่งเซิร์ฟเวอร์ไม่ได้', 'warning')
+
   }
 }
 </script>

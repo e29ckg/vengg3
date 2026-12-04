@@ -9,8 +9,8 @@ $avatars = [];
 function request(string $route, string $method = 'GET', ?string $token = null, $body = null, array $extraHeaders = []): array {
     global $base;
     $curl = curl_init($base . '?route=' . $route);
-    $headers = $extraHeaders;
-    if ($token) $headers[] = 'Authorization: Bearer ' . $token;
+    $headers = array_merge(['X-Requested-With: XMLHttpRequest'], $extraHeaders);
+    if ($token) { $headers[] = 'Cookie: vengg3_session=' . rawurlencode($token); $headers[] = 'X-CSRF-Token: ' . hash_hmac('sha256', 'vengg3-csrf-v1', $token); }
     if ($body !== null && !(is_array($body) && array_filter($body, static fn($value) => $value instanceof CURLFile))) {
         $headers[] = 'Content-Type: application/json';
         if (!is_string($body)) $body = json_encode($body);
@@ -31,7 +31,9 @@ function check(bool $result, string $label): void {
 function login(string $username, string $password): string {
     $r=request('auth/login','POST',null,['username'=>$username,'password'=>$password]);
     if ($r['status']!==200) throw new RuntimeException('Fixture login failed');
-    return json_decode($r['body'],true)['token'];
+    check(!array_key_exists('token', json_decode($r['body'],true)), 'login does not expose session credential');
+    if (!preg_match('/Set-Cookie: vengg3_session=([^;]*)/i', $r['headers'], $cookie)) throw new RuntimeException('Missing session cookie');
+    return rawurldecode($cookie[1]);
 }
 try {
     $admin=login('admin',$pass); $viewer=login('viewer',$pass); $director=login('director',$pass); $finance=login('finance',$pass);

@@ -2,42 +2,20 @@
 // backend/src/Middleware/AuthMiddleware.php
 
 require_once __DIR__ . '/../Models/User.php';
+require_once __DIR__ . '/../Services/SecurityAudit.php';
+require_once __DIR__ . '/../Services/CookieSession.php';
 
 class AuthMiddleware {
     
     // ฟังก์ชันนี้จะถูกเรียกใช้ก่อนเข้าถึง API ที่สำคัญ
     public static function checkToken($db) {
-        // 1. พยายามดึง Header ที่ชื่อว่า 'Authorization' จาก Request
-        $headers = null;
-        if (isset($_SERVER['Authorization'])) {
-            $headers = trim($_SERVER["Authorization"]);
-        } else if (isset($_SERVER['HTTP_AUTHORIZATION'])) { 
-            $headers = trim($_SERVER["HTTP_AUTHORIZATION"]);
-        } elseif (function_exists('apache_request_headers')) {
-            $requestHeaders = apache_request_headers();
-            $requestHeaders = array_combine(array_map('ucwords', array_keys($requestHeaders)), array_values($requestHeaders));
-            if (isset($requestHeaders['Authorization'])) {
-                $headers = trim($requestHeaders['Authorization']);
-            }
-        }
-
-        // 2. ถ้าไม่มี Header ส่งมาเลย (ไม่มีบัตรมาแสดง)
-        if (empty($headers)) {
-            http_response_code(401); // 401 Unauthorized
-            echo json_encode(["error" => "Access denied. No token provided."]);
-            exit(); // หยุดการทำงานทันที
-        }
-
-        // 3. ตรวจสอบรูปแบบว่าต้องขึ้นต้นด้วยคำว่า 'Bearer '
-        $token = null;
-        if (preg_match('/\ABearer\s+(\S+)\z/', $headers, $matches)) {
-            $token = $matches[1];
-        }
-
-        if (empty($token)) {
+        // Only the HttpOnly cookie authenticates requests; legacy Bearer is retired.
+        $token = $_COOKIE[CookieSession::NAME] ?? null;
+        if (!is_string($token) || !SessionSecurity::valid($token)) {
+            CookieSession::clear();
             http_response_code(401);
-            echo json_encode(["error" => "Access denied. Invalid token format."]);
-            exit();
+            echo json_encode(['error' => 'Access denied. Invalid or expired session.']);
+            exit;
         }
 
         // 4. เอา Token ไปเช็คในฐานข้อมูล
@@ -45,9 +23,16 @@ class AuthMiddleware {
         $userData = $userModel->validateToken($token);
 
         if (!$userData) {
+            CookieSession::clear();
             http_response_code(401);
             echo json_encode(["error" => "Access denied. Invalid or expired token."]);
             exit();
+        }
+
+        if (!CookieSession::csrfValid($_SERVER, $token)) {
+            http_response_code(403);
+            echo json_encode(['error' => 'CSRF validation failed']);
+            exit;
         }
 
         // 🌟 5. ตรวจสอบสถานะระบบ (Maintenance Mode)
@@ -70,6 +55,7 @@ class AuthMiddleware {
         }
 
         // ถ้าผ่านทุกด่าน คืนค่าข้อมูลผู้ใช้กลับไป
+        SecurityAudit::setActor(is_array($userData) ? $userData['id'] : $userData->id);
         return $userData;
     }
 

@@ -1,6 +1,12 @@
 # ติดตั้งและอัปเดตบน Windows ด้วย XAMPP
 
+คู่มือขั้นตอนครบสำหรับรุ่น 3.0.4: [ติดตั้ง อัปเดต สำรอง และย้อนกลับ](INSTALL_UPDATE.md)
+
 คู่มือนี้ใช้กับ `vengg3` ที่เปิดเว็บที่ `/vengg3/` และ API ที่ `/vengg3/api/` ตัวอย่างใช้ `C:\xampp`; หากติดตั้ง XAMPP คนละที่ให้เปลี่ยนพาธตามเครื่อง
+
+การใช้ cookie session และ HTTPS: [คู่มือ Session และ HTTPS](backend/SESSION_HTTPS.md)
+
+การตั้งค่าหลัง reverse proxy และขั้นตอนอัปเดตตัวจำกัด login: [การจำกัด login และ trusted proxy](backend/LOGIN_SECURITY.md)
 
 > **ฐานข้อมูลที่มีข้อมูลอยู่แล้ว:** สำรองและทดสอบกู้คืนก่อนอัปเดต ห้ามนำ `database.sql` เข้าไปซ้ำ เพราะไฟล์นี้มี `DROP TABLE` สำหรับเริ่มฐานใหม่
 
@@ -60,12 +66,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-xampp.ps1
 
 ## 4. ตรวจหลังติดตั้ง
 
-แทน `<พอร์ต>` ด้วยค่า `Listen` ของ Apache (เครื่องที่ใช้ตรวจความปลอดภัยครั้งนี้คือ `8099`; เครื่องอื่นอาจต่างกัน)
+แทน `<พอร์ต>` ด้วยค่า `Listen` ของ Apache (ค่า HTTP เริ่มต้นมักเป็น `80`; ใช้ค่าจากเครื่องจริง ไม่ยึดพอร์ตของเครื่องอื่น)
 
 | URL/รายการ | ผลที่ควรได้ |
 |---|---|
-| `http://127.0.0.1:<พอร์ต>/vengg3/` | หน้าเว็บ HTTP 200 |
-| `http://127.0.0.1:<พอร์ต>/vengg3/api/?route=test` | JSON ที่มี `status: success` |
+| `http://127.0.0.1:<พอร์ต>/vengg3/` | หลังตั้ง production HTTPS: redirect 308 ไป `https://localhost/vengg3/` |
+| `https://localhost/vengg3/` | HTTP 200 และไม่มี certificate warning ใน browser ที่เชื่อถือ certificate |
+| `https://localhost/vengg3/api/?route=test` | JSON ที่มี `status: success` |
 | `/vengg3/api/?route=auth/me` เมื่อยังไม่เข้าสู่ระบบ | HTTP 401 |
 | `/vengg3/backend/src/config/database.php` | HTTP 403 |
 | `/vengg3/.git/config` และ `/vengg3/database.sql` | HTTP 403 |
@@ -78,7 +85,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-xampp.ps1
 - ใช้ `-PreflightOnly` ก่อน deploy ทุกครั้ง ตรวจ PHP/Apache/MySQL และ schema ให้ผ่าน แล้วจึง deploy จาก commit ที่ต้องการ
 - การ deploy นี้ **ไม่รัน database migration**; หากรุ่นใหม่เปลี่ยน schema ต้องมีแผน migration/rollback แยก และทดสอบกับสำเนาฐานก่อน
 - GitHub เก็บโค้ดและคู่มือ ไม่ใช่ที่เก็บฐานข้อมูลจริงหรือรหัสผ่าน เครื่องที่คัดลอกแอปจากสคริปต์อาจไม่มี `.git` จึงไม่ควรสมมติว่าเมนูอัปเดตผ่าน Git ในแอปใช้ได้กับการติดตั้งแบบนี้
-- ให้ผู้ดูแลตรวจงานด้านความปลอดภัยที่ยังค้าง เช่น การเปลี่ยน credentials เดิม, การใช้ runtime ที่ยังได้รับการสนับสนุน, HTTPS และการยืนยัน restore
+- ให้ผู้ดูแลตรวจงานด้านความปลอดภัยที่ยังค้าง เช่น การเปลี่ยน credentials เดิม, การใช้ runtime ที่ยังได้รับการสนับสนุน, อายุ certificate, audit retention และการยืนยัน restore
 
 ## 6. แจ้งเตือนเวรผ่าน Telegram ด้วย Windows Task Scheduler
 

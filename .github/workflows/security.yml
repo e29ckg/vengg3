@@ -19,6 +19,9 @@ jobs:
       - name: Build installation ZIP
         shell: powershell
         run: .\deploy\build-standalone.ps1
+      - name: Verify installation docs and private-file exclusions
+        shell: powershell
+        run: .\deploy\tests\package-docs.test.ps1 -Archive .\dist\vengg3-standalone-windows.zip
       - uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
         with:
           php-version: '8.2'

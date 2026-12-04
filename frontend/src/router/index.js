@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginView from '../views/LoginView.vue'
+import {ensureSession} from '../services/session'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -19,7 +20,7 @@ const router = createRouter({
     { 
       path: '/home', 
       name: 'home', 
-      component: () => import('../views/HomeView.vue') 
+      component: () => import('../views/HomeView.vue'), meta: {requiresAuth: true}
     },
     { 
       path: '/admin/users', 
@@ -136,36 +137,14 @@ const router = createRouter({
   ]
 })
 
-// 🌟 โค้ดดักจับก่อนเปลี่ยนหน้า (เหมือนเดิม ทำงานถูกต้องแล้วเมื่อคีย์ตรงกัน)
-router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token'); 
-  const role = localStorage.getItem('role'); 
-  let userRole = null;
-
-  if (role) {
-    userRole = Number(role); 
-  }
-
-  // 1. ถ้าหน้าที่จะไป ต้องล็อกอิน แต่ไม่มี Token
-  if (to.meta.requiresAuth && !token) {
-    return next('/login');
-  }
-
-  // 2. ถ้ามี Token แล้ว แต่พยายามเข้าหน้า Login อีก
-  if (to.meta.guestOnly && token) {
-    return next('/home');
-  }
-
-  // 3. 🌟 เช็คสิทธิ์ (Roles) ว่าเข้าหน้านี้ได้ไหม
-  if (to.meta.roles && to.meta.roles.length > 0) {
-    if (!to.meta.roles.includes(userRole)) {
-      // ถ้าสิทธิ์ไม่ตรง (เช่น user ปกติมาเข้าหน้า admin) ให้เด้งกลับไปหน้า Home
-      return next('/home'); 
-    }
-  }
-
-  // ผ่านทุกเงื่อนไข ให้ไปต่อได้
-  next();
-});
+router.beforeEach(async to => {
+  let user
+  try { user = await ensureSession() }
+  catch { return to.name === 'login' ? true : {path: '/login'} }
+  if (to.meta.requiresAuth && !user) return '/login'
+  if (to.meta.guestOnly && user) return '/home'
+  if (to.meta.roles?.length && !to.meta.roles.includes(Number(user?.role))) return '/home'
+  return true
+})
 
 export default router

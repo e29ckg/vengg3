@@ -8,5 +8,6 @@ public/uploads/*
 !public/uploads/.htaccess
 storage/document-templates/
 storage/security/
+storage/backups/
 src/Config/credential-*
 src/config/db-setup-*

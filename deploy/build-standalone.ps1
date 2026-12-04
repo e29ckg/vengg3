@@ -14,11 +14,12 @@ if ((Test-Path -LiteralPath $archive) -and -not $Force) {
 # Package source required by the Docker builds, never the entire working tree.
 $files = & git -C $root -c core.quotepath=false ls-files --cached --others --exclude-standard
 if ($LASTEXITCODE -ne 0) { throw 'Git is required to build the installation archive.' }
-$rootFiles = @('database.sql', 'docker-compose.standalone.yml', 'Install.cmd', 'Start.cmd', 'Stop.cmd', 'README_WINDOWS_STANDALONE.md')
+$rootFiles = @('database.sql', 'docker-compose.standalone.yml', 'Install.cmd', 'Start.cmd', 'Stop.cmd', 'README_WINDOWS_STANDALONE.md', 'README_WINDOWS_XAMPP.md', 'README_WINDOWS_NATIVE.md', 'README_WINDOWS_NATIVE_WEB.md', 'INSTALL_UPDATE.md', 'readme.md')
 $files = @($files | Where-Object {
     $_ -in $rootFiles -or
-    $_ -eq 'deploy/standalone/manage.ps1' -or
-    $_ -match '^backend/(src/|resources/|cron/|bin/|public/(index\.php|\.htaccess)$|composer\.(json|lock)$|Dockerfile$|\.dockerignore$)' -or
+    $_ -in @('deploy/standalone/manage.ps1','deploy/enable-local-https.ps1') -or
+    $_ -match '^backend/(LOGIN_SECURITY|SECURITY_OPERATIONS|SESSION_HTTPS)\.md$' -or
+    $_ -match '^backend/(src/|resources/|cron/|bin/|public/(index\.php|\.htaccess|uploads/\.htaccess)$|composer\.(json|lock)$|Dockerfile$|\.dockerignore$)' -or
     $_ -match '^frontend/(src/|public/|index\.html$|package(-lock)?\.json$|vite\.config\.js$|Dockerfile$|nginx\.conf$|\.dockerignore$)'
 } | Where-Object {
     $_ -notmatch '(^|/)(\.env[^/]*|[^/]*\.local\.[^/]*|credentials?[^/]*|db-setup-[^/]*|\.initial-admin-password)$'

@@ -3,6 +3,7 @@
 
 require_once __DIR__ . '/../Models/User.php';
 require_once __DIR__ . '/../Services/AvatarUploadService.php';
+require_once __DIR__ . '/../Services/SecurityAudit.php';
 
 class UserController {
     
@@ -92,12 +93,14 @@ class UserController {
         
         // ตรวจสอบว่าส่งข้อมูลสำคัญมาครบไหม
         if (empty($data['username']) || empty($data['password']) || empty($data['first_name'])) {
+            SecurityAudit::record('USER_CREATE', 'USER', 'invalid_input');
             http_response_code(400);
             echo json_encode(["error" => "กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน"]);
             return;
         }
 
         $result = $this->userModel->createUser($data);
+        SecurityAudit::record('USER_CREATE', 'USER', $result['success'] ? 'success' : 'failure', $result['id'] ?? null, $data);
 
         if ($result['success']) {
             http_response_code(201); // 201 Created
@@ -114,13 +117,16 @@ class UserController {
         
         // เช็คว่ามีการส่ง ID และ Status ใหม่มาไหม
         if (empty($data['id']) || !in_array((string)($data['status'] ?? ''), ['0','10'], true)) {
+            SecurityAudit::record('USER_STATUS', 'USER', 'invalid_input', $data['id'] ?? null);
             http_response_code(400);
             echo json_encode(["error" => "ข้อมูลไม่ครบถ้วน"]);
             return;
         }
         
         // 1. ทำการเปลี่ยนสถานะการเข้าใช้งาน
-        if ($this->userModel->toggleStatus($data['id'], $data['status'])) {
+        $success = $this->userModel->toggleStatus($data['id'], $data['status']);
+        SecurityAudit::record('USER_STATUS', 'USER', $success ? 'success' : 'denied', $data['id'], $data);
+        if ($success) {
             
             // 🌟 2. ถ้าสถานะถูกปรับเป็น 0 (ระงับ) ให้สั่งปรับ srt = 999 ด้วย
             if ($data['status'] == 0) {
@@ -140,12 +146,14 @@ class UserController {
         $data = json_decode(file_get_contents("php://input"), true);
         
         if (empty($data['id']) || empty($data['first_name']) || empty($data['role'])) {
+            SecurityAudit::record('USER_UPDATE', 'USER', 'invalid_input', $data['id'] ?? null);
             http_response_code(400);
             echo json_encode(["error" => "กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน"]);
             return;
         }
 
         $result = $this->userModel->updateUser($data);
+        SecurityAudit::record('USER_UPDATE', 'USER', $result['success'] ? 'success' : 'failure', $data['id'], $data);
 
         if ($result['success']) {
             http_response_code(200);
@@ -160,12 +168,15 @@ class UserController {
         $data = json_decode(file_get_contents("php://input"), true);
         
         if (empty($data['id'])) {
+            SecurityAudit::record('USER_DELETE', 'USER', 'invalid_input');
             http_response_code(400);
             echo json_encode(["error" => "กรุณาระบุ ID ของผู้ใช้ที่ต้องการลบ"]);
             return;
         }
 
-        if ($this->userModel->deleteUser($data['id'])) {
+        $success = $this->userModel->deleteUser($data['id']);
+        SecurityAudit::record('USER_DELETE', 'USER', $success ? 'success' : 'denied', $data['id']);
+        if ($success) {
             http_response_code(200);
             echo json_encode(["message" => "ลบผู้ใช้สำเร็จ"]);
         } else {

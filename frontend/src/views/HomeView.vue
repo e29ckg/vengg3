@@ -280,6 +280,7 @@ import { shiftInterval, warningLabels } from '../services/shiftWarnings.mjs'
 import { createCalendarWarningLookup, groupCalendarDays, loadCalendarMonths } from '../services/calendarData.mjs'
 import { Modal } from 'bootstrap'
 import api from '../services/api'
+import {clearSession} from '../services/session'
 
 const router = useRouter()
 const isLoading = ref(true)
@@ -921,8 +922,10 @@ const getProfileImage = (ven) => {
   return `https://ui-avatars.com/api/?name=${encodeURIComponent(ven.full_name)}&background=random&color=fff&size=128`;
 }
 
-const handleLogout = () => {
-  localStorage.clear()
+const handleLogout = async () => {
+  try { await api.post('?route=auth/logout', {}) }
+  catch (error) { if (error.response?.status !== 401) { await Swal.fire('ออกจากระบบไม่สำเร็จ', 'กรุณาลองใหม่', 'warning'); return } }
+  clearSession()
   router.push('/login')
 }
 

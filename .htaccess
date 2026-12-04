@@ -1,6 +1,13 @@
 Options -Indexes
 DirectoryIndex index.html
 RewriteEngine On
+# Enabled only by a deployment with a fixed, trusted HTTPS origin.
+RewriteCond %{ENV:VENGG3_TLS_ORIGIN} =https://localhost
+RewriteCond %{HTTP_HOST} !^localhost(?::443)?$ [NC]
+RewriteRule ^ https://localhost%{REQUEST_URI} [R=308,END,NE]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{ENV:VENGG3_TLS_ORIGIN} ^(https://[A-Za-z0-9.:-]+)$
+RewriteRule ^ %1%{REQUEST_URI} [R=308,END,NE]
 LimitRequestBody 3145728
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"

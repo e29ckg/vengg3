@@ -130,6 +130,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '../services/api'
+import {clearSession} from '../services/session'
 import Swal from '../services/alerts'
 
 const profile = ref({
@@ -206,7 +207,7 @@ const changePassword = async () => {
     })
     
     await Swal.fire('สำเร็จ', 'เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่', 'success')
-    localStorage.clear()
+    clearSession()
     router.push('/login')
     pwd.value = { old_password: '', new_password: '', confirm_password: '' } // เคลียร์ฟอร์ม
   } catch (error) {

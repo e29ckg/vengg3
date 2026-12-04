@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../Services/TransportSecurity.php';
 
 final class ApiSecurity
 {
@@ -11,23 +12,30 @@ final class ApiSecurity
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');
-        if (($_SERVER['HTTPS'] ?? '') === 'on') header('Strict-Transport-Security: max-age=31536000');
+        if (TransportSecurity::https($_SERVER)) header('Strict-Transport-Security: max-age=31536000');
         set_exception_handler(static function (Throwable $error): void {
             error_log('API failure: ' . get_class($error));
             http_response_code(500);
             echo json_encode(['error' => 'เกิดข้อผิดพลาดภายในระบบ กรุณาติดต่อผู้ดูแล']);
         });
+        if (!TransportSecurity::allowed($_SERVER)) {
+            http_response_code(426); echo json_encode(['error' => 'HTTPS required']); exit;
+        }
         $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-        $allowed = array_filter(array_map('trim', explode(',', getenv('CORS_ALLOWED_ORIGINS') ?: 'http://localhost:5173,http://127.0.0.1:5173')));
+        $allowed = array_filter(array_map('trim', explode(',', getenv('CORS_ALLOWED_ORIGINS') ?: '')));
         if (in_array($origin, $allowed, true)) {
             header('Access-Control-Allow-Origin: ' . $origin);
             header('Vary: Origin');
             header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-            header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
+            header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token, X-Requested-With');
+            header('Access-Control-Allow-Credentials: true');
         }
         if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
             http_response_code(in_array($origin, $allowed, true) ? 204 : 403);
             exit;
+        }
+        if (!in_array($_SERVER['REQUEST_METHOD'], ['GET','HEAD'], true) && !TransportSecurity::writeOriginAllowed($_SERVER)) {
+            http_response_code(403); echo json_encode(['error' => 'Origin validation failed']); exit;
         }
         if (in_array($_SERVER['REQUEST_METHOD'], ['POST', 'PUT'], true) && !str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'multipart/form-data')) {
             if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 1048576) { http_response_code(413); echo json_encode(['error' => 'ข้อมูลมีขนาดใหญ่เกินไป']); exit; }

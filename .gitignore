@@ -89,6 +89,7 @@ backend/.initial-admin-password
 backend/.rnd
 backend/storage/document-templates/
 backend/storage/security/
+backend/storage/backups/
 backend/storage/install/
 backend/src/Config/credential-*
 backend/src/config/db-setup-*

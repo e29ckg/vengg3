@@ -39,6 +39,8 @@ services:
       DB_NAME: vengg_db
       DB_USER: ${DB_USER:-vengg_app}
       DB_PASS: ${DB_PASS:?Set DB_PASS in .env}
+      TRUSTED_PROXIES: frontend
+      ALLOW_LOCAL_HTTP_PROXY: '1'
     ports:
       - "127.0.0.1:89:80"
     volumes:
@@ -55,7 +57,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     restart: always
     depends_on:
       - backend

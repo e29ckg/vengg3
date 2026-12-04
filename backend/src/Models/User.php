@@ -227,7 +227,7 @@ class User {
             
 
             $this->conn->commit();
-            return ["success" => true, "message" => "เพิ่มสมาชิกสำเร็จ"];
+            return ["success" => true, "message" => "เพิ่มสมาชิกสำเร็จ", "id" => $newUserId];
 
         } catch (Exception $e) {
             $this->conn->rollBack();
@@ -390,6 +390,12 @@ public function update_order($data) {
     }
 
     // 🌟 ดึงข้อมูลโปรไฟล์ส่วนตัว
+    public function getSessionProfile($userId) {
+        $stmt = $this->conn->prepare('SELECT prefix_name, first_name, last_name FROM profile WHERE user_id = ?');
+        $stmt->execute([$userId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
     public function getProfile($userId) {
         $stmt = $this->conn->prepare("SELECT avatar, prefix_name, first_name, last_name, position, department, phone, bank_account, bank_comment FROM profile WHERE user_id = ?");
         $stmt->execute([$userId]);

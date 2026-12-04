@@ -28,6 +28,7 @@
 import { ref, onMounted } from 'vue'
 import Swal from '../../services/alerts'
 import api from '../../services/api'
+import {csrfHeaders} from '../../services/session'
 
 const version = ref(null), error = ref(''), message = ref(''), logs = ref([])
 const checking = ref(false), busy = ref(false), success = ref(false), progress = ref(0)
@@ -55,7 +56,7 @@ async function update() {
   try {
     const url = new URL(api.defaults.baseURL || '/api/', window.location.origin)
     url.searchParams.set('route', 'admin/program/update')
-    const response = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token') || ''}`}, body: JSON.stringify({latest: version.value.latest})})
+    const response = await fetch(url, {method: 'POST', credentials: 'include', headers: {'Content-Type': 'application/json', ...await csrfHeaders()}, body: JSON.stringify({latest: version.value.latest})})
     if (!response.ok) {
       const result = await response.json()
       throw new Error(result.error || `HTTP ${response.status}`)

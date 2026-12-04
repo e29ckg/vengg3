@@ -73,7 +73,10 @@ try {
         $null = New-Item -ItemType Directory -Path (Split-Path $destination) -Force
         Copy-Item -LiteralPath (Join-Path $root $file) -Destination $destination
     }
-    foreach ($file in @('README_WINDOWS_NATIVE.md', 'README_WINDOWS_NATIVE_WEB.md', 'deploy/native/install.ps1',
+    foreach ($file in @('README_WINDOWS_NATIVE.md', 'README_WINDOWS_NATIVE_WEB.md', 'README_WINDOWS_XAMPP.md',
+        'README_WINDOWS_STANDALONE.md', 'INSTALL_UPDATE.md', 'readme.md',
+        'backend/LOGIN_SECURITY.md', 'backend/SECURITY_OPERATIONS.md', 'backend/SESSION_HTTPS.md',
+        'deploy/enable-local-https.ps1', 'deploy/native/install.ps1',
         'deploy/native/apache-config.ps1', 'deploy/native/setup.php', 'deploy/setup-database.php',
         'deploy/check-db.php', 'deploy/register-telegram-task.ps1')) {
         $destination = Join-Path $package $file

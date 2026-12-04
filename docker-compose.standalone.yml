@@ -26,6 +26,8 @@ services:
       DB_NAME: vengg_db
       DB_USER: vengg_app
       DB_PASS: ${DB_PASS:?Missing DB_PASS}
+      TRUSTED_PROXIES: frontend
+      ALLOW_LOCAL_HTTP_PROXY: '1'
     volumes:
       - avatars:/var/www/html/vengg3/backend/public/uploads/avatars
       - google_credentials:/var/www/html/vengg3/backend/src/Config

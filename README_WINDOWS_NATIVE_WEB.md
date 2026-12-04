@@ -1,5 +1,7 @@
 # คอนฟิก Apache/PHP/MySQL และติดตั้ง Vengg3 ผ่านหน้าเว็บ (วิธีหลัก)
 
+การอัปเดตชุดความปลอดภัย 3.0.4 และ cookie session v2: [คู่มือติดตั้งและปรับปรุง](INSTALL_UPDATE.md)
+
 คู่มือนี้ใช้ Windows โดยลง Apache, PHP และ MySQL แยกกัน ใช้ `vengg3-native-windows.zip` ซึ่งรวมหน้าเว็บที่ build แล้วและ PHP dependencies เครื่องปลายทางไม่ต้องมี Node.js, Composer, XAMPP หรือ Docker ต้องตั้ง Apache ให้รัน PHP ได้ก่อน จึงเปิดหน้าติดตั้งผ่านเว็บได้
 
 ตัวอย่างพาธ: Apache `C:\Apache24`, PHP `C:\PHP`, แอป `C:\Vengg3`, Apache service `Apache2.4`, MySQL service `MySQL80`, เว็บพอร์ต `80`, MySQL พอร์ต `3306` หากเครื่องใช้ชื่อหรือพาธอื่น ให้เปลี่ยนในตัวอย่างทั้งหมด
