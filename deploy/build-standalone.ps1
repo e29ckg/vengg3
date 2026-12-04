@@ -15,8 +15,10 @@ if ((Test-Path -LiteralPath $archive) -and -not $Force) {
 $files = & git -C $root -c core.quotepath=false ls-files --cached --others --exclude-standard
 if ($LASTEXITCODE -ne 0) { throw 'Git is required to build the installation archive.' }
 $rootFiles = @('database.sql', 'docker-compose.standalone.yml', 'Install.cmd', 'Start.cmd', 'Stop.cmd', 'README_WINDOWS_STANDALONE.md', 'README_WINDOWS_XAMPP.md', 'README_WINDOWS_NATIVE.md', 'README_WINDOWS_NATIVE_WEB.md', 'INSTALL_UPDATE.md', 'readme.md')
+$backupFiles = @('backup.py','verify-recovery.py','initialize.ps1','register-tasks.ps1','README.md','settings.example.json','client.example.cnf') | ForEach-Object { 'deploy/backup/' + $_ }
 $files = @($files | Where-Object {
     $_ -in $rootFiles -or
+    $_ -in $backupFiles -or
     $_ -in @('deploy/standalone/manage.ps1','deploy/enable-local-https.ps1') -or
     $_ -match '^backend/(LOGIN_SECURITY|SECURITY_OPERATIONS|SESSION_HTTPS)\.md$' -or
     $_ -match '^backend/(src/|resources/|cron/|bin/|public/(index\.php|\.htaccess|uploads/\.htaccess)$|composer\.(json|lock)$|Dockerfile$|\.dockerignore$)' -or
@@ -24,7 +26,7 @@ $files = @($files | Where-Object {
 } | Where-Object {
     $_ -notmatch '(^|/)(\.env[^/]*|[^/]*\.local\.[^/]*|credentials?[^/]*|db-setup-[^/]*|\.initial-admin-password)$'
 } | Sort-Object -Unique)
-foreach ($required in $rootFiles + @('deploy/standalone/manage.ps1', 'backend/bin/standalone_admin.php',
+foreach ($required in $rootFiles + $backupFiles + @('deploy/standalone/manage.ps1', 'backend/bin/standalone_admin.php',
     'backend/composer.lock', 'frontend/package-lock.json', 'backend/resources/templates/duty_report_form.docx',
     'backend/resources/templates/shift_change_form.docx')) {
     if ($required -notin $files) { throw "Required installation file missing: $required" }

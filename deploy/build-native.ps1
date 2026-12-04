@@ -76,6 +76,9 @@ try {
     foreach ($file in @('README_WINDOWS_NATIVE.md', 'README_WINDOWS_NATIVE_WEB.md', 'README_WINDOWS_XAMPP.md',
         'README_WINDOWS_STANDALONE.md', 'INSTALL_UPDATE.md', 'readme.md',
         'backend/LOGIN_SECURITY.md', 'backend/SECURITY_OPERATIONS.md', 'backend/SESSION_HTTPS.md',
+        'deploy/backup/backup.py', 'deploy/backup/verify-recovery.py', 'deploy/backup/initialize.ps1',
+        'deploy/backup/register-tasks.ps1', 'deploy/backup/README.md',
+        'deploy/backup/settings.example.json', 'deploy/backup/client.example.cnf',
         'deploy/enable-local-https.ps1', 'deploy/native/install.ps1',
         'deploy/native/apache-config.ps1', 'deploy/native/setup.php', 'deploy/setup-database.php',
         'deploy/check-db.php', 'deploy/register-telegram-task.ps1')) {

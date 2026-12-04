@@ -1,4 +1,4 @@
-# วิธีติดตั้งและปรับปรุง Vengg3 3.0.4
+# วิธีติดตั้งและปรับปรุง Vengg3
 
 คู่มือนี้ใช้กับชุดที่ยืนยันตัวตนด้วย cookie session v2 และ CSRF ข้อมูลผู้ใช้และฐานเดิมไม่ต้องเปลี่ยน schema สำหรับชุดความปลอดภัยนี้ ต้องอัปเดต frontend และ backend พร้อมกัน แล้วให้ผู้ใช้เข้าสู่ระบบใหม่ เพราะ Bearer token และ session v1 เดิมใช้ต่อไม่ได้
 
@@ -76,6 +76,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File deploy/enable-local-https.ps
 
 ## สำรองก่อนอัปเดตฐานเดิม
 
+เครื่องมือสำรองเข้ารหัสและซ้อมกู้คืน: [deploy/backup/README.md](deploy/backup/README.md) ตั้งค่าจริงและกุญแจภายนอก repo ก่อนใช้งาน
+
 1. กำหนดช่วงหยุดใช้งานและแจ้งให้ผู้ใช้ออกจากระบบ โดยเฉพาะการอัปเดตจาก Bearer/v1 ไป cookie v2 ต้องไม่ปล่อย PHP worker รุ่นเก่าทำงานพร้อมรุ่นใหม่
 2. สำรองฐานข้อมูล และทดลอง restore ลงฐานแยก สำรอง `backend/src/config/database.local.php`, `backend/src/Config/credentials.json`, `backend/public/uploads/avatars/`, `backend/storage/document-templates/`, `backend/storage/install/` และข้อมูล integration ที่เกี่ยวข้องด้วย
 3. สำรองโค้ด/bundle, `backend/vendor`, `.env` ที่ใช้จริง, Apache config และ certificate/private key ในที่เก็บจำกัดสิทธิ์นอก web root อย่าอัปโหลดชุดนี้เข้า GitHub
@@ -126,7 +128,7 @@ Compose เริ่มต้นเปิด HTTP เฉพาะ loopback ห�
 | ตรวจ | ผลที่ต้องได้ |
 | --- | --- |
 | HTTP URL ของ app ที่ตั้ง production HTTPS | 308 ไป canonical HTTPS |
-| HTTPS บน Chrome/Edge ของผู้ใช้ | ไม่มี certificate warning; หน้า login และ footer 3.0.4 โหลดได้ |
+| HTTPS บน Chrome/Edge ของผู้ใช้ | ไม่มี certificate warning; หน้า login โหลดได้และ footer ตรงกับ release ที่ติดตั้ง |
 | `/vengg3/api/?route=test` | HTTP 200 และ status success |
 | `auth/me` ก่อน login | HTTP 401 |
 | Cookie หลัง login | Secure บน HTTPS, HttpOnly, SameSite=Strict และ Path ตรง app; JSON ไม่มี session credential |

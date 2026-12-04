@@ -24,6 +24,9 @@ if ($Archive) {
         Assert-True ('vengg3-native/Install-Native.cmd' -notin $names) 'ZIP includes the removed CMD installer.'
         foreach ($required in @('README_WINDOWS_NATIVE.md', 'README_WINDOWS_NATIVE_WEB.md', 'INSTALL_UPDATE.md',
             'backend/SESSION_HTTPS.md', 'backend/SECURITY_OPERATIONS.md', 'backend/LOGIN_SECURITY.md',
+            'deploy/backup/backup.py', 'deploy/backup/verify-recovery.py', 'deploy/backup/initialize.ps1',
+            'deploy/backup/register-tasks.ps1', 'deploy/backup/README.md',
+            'deploy/backup/settings.example.json', 'deploy/backup/client.example.cnf',
             'deploy/enable-local-https.ps1', 'deploy/native/apache-config.ps1',
             'payload/index.html', 'payload/.htaccess', 'payload/install-native.php',
             'payload/deploy/native/web-checks.php', 'payload/deploy/setup-database.php', 'payload/backend/vendor/autoload.php',

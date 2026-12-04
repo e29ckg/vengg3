@@ -103,3 +103,18 @@ backend/storage/home-performance/
 /HOME_PERFORMANCE_*.md
 /MIGRATION_RESULT_*.md
 /MIGRATION_VENGG_TO_VENGG_DB.md
+
+# Backup runtime and secrets must never be published.
+__pycache__/
+*.pyc
+*.7z
+**/settings-private.json
+**/*-private.json
+**/encryption-key.private.txt
+**/BACKUP-RECOVERY-KEY*-PRIVATE.txt
+**/*-PRIVATE.txt
+**/*-PRIVATE.zip
+**/*.local.cnf
+**/last-success-*.json
+**/recovery-verification.json
+deploy/backup/runtime/

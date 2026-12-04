@@ -1,0 +1,62 @@
+{
+  "runtime_root": "C:/ProgramData/ServerBackup",
+  "web_roots": ["C:/xampp/htdocs"],
+  "nas_root": "//nas.example.invalid/private-backups/SERVER_NAME",
+  "encryption_key_file": "C:/ProgramData/ServerBackup/encryption-key.private.txt",
+  "seven_zip": "C:/Program Files/7-Zip/7z.exe",
+  "mysqldump": "C:/xampp/mysql/bin/mysqldump.exe",
+  "mysql_bin": "C:/xampp/mysql/bin",
+  "pythonw": "C:/Python311/pythonw.exe",
+  "snapshot_source": "C:/ServerBackupHistory",
+  "minimum_free_bytes": 536870912,
+  "projects": {
+    "vengg3": {
+      "source": "C:/xampp/htdocs/vengg3",
+      "database": "vengg_db",
+      "defaults_file": "C:/ProgramData/ServerBackup/vengg3.local.cnf",
+      "directories": [
+        {"source": "backend/src", "archive": "backend/src"},
+        {"source": "backend/public/uploads", "archive": "backend/public/uploads"},
+        {"source": "backend/storage/document-templates", "archive": "backend/storage/document-templates", "optional": true},
+        {"source": "backend/storage/install", "archive": "backend/storage/install", "optional": true},
+        {"source": "backend/resources", "archive": "backend/resources"},
+        {"source": "frontend/src", "archive": "frontend/src"},
+        {"source": "assets", "archive": "assets"}
+      ],
+      "files": [
+        {"source": "index.html", "archive": "index.html"},
+        {"source": ".htaccess", "archive": ".htaccess"},
+        {"source": "backend/public/index.php", "archive": "backend/public/index.php"},
+        {"source": "backend/composer.json", "archive": "backend/composer.json"},
+        {"source": "backend/composer.lock", "archive": "backend/composer.lock"},
+        {"source": "frontend/package.json", "archive": "frontend/package.json"},
+        {"source": "frontend/package-lock.json", "archive": "frontend/package-lock.json"},
+        {"source": "frontend/.env", "archive": "frontend/.env", "optional": true}
+      ]
+    },
+    "docz": {
+      "source": "C:/xampp/htdocs/docz",
+      "database": "docz",
+      "defaults_file": "C:/ProgramData/ServerBackup/docz.local.cnf",
+      "directories": [
+        {"source": "web/uploads", "archive": "uploads"},
+        {"source": "server/storage/action-files", "archive": "server/storage/action-files"},
+        {"source": "web/fonts", "archive": "fonts", "optional": true},
+        {"source": "server/src", "archive": "server/src"},
+        {"source": "server/dist", "archive": "server/dist"},
+        {"source": "web/app", "archive": "web/app"}
+      ],
+      "files": [
+        {"source": "server/.env", "archive": "server_env_backup.txt"},
+        {"source": "package.json", "archive": "package.json"},
+        {"source": "package-lock.json", "archive": "package-lock.json"},
+        {"source": "server/package.json", "archive": "server/package.json"},
+        {"source": "server/package-lock.json", "archive": "server/package-lock.json"}
+      ]
+    }
+  },
+  "schedules": [
+    {"name": "DOCZ_Daily_Backup", "job": "docz", "time": "23:00"},
+    {"name": "Vengg3_Daily_Backup", "job": "vengg3", "time": "23:15"}
+  ]
+}
