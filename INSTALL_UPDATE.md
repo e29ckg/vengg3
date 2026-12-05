@@ -10,7 +10,7 @@
 | Apache และ PHP แยกบน Windows | [Native ZIP และติดตั้งผ่านเว็บ](README_WINDOWS_NATIVE_WEB.md); ZIP รวม vendor และ frontend ที่ build แล้ว |
 | Windows Docker Desktop | [Standalone ZIP](README_WINDOWS_STANDALONE.md); Docker Linux containers และ Compose v2 |
 
-สำหรับเครื่องที่ใช้งานปัจจุบัน ให้เปิด **https://localhost/vengg3/** ด้วย Chrome บนเครื่อง Windows ที่เชื่อถือ certificate แล้ว การตั้งค่า localhost นี้รับเฉพาะเครื่องเดียว หากจะเปิด LAN/Internet ต้องใช้ชื่อจริง certificate ที่ผู้ใช้เชื่อถือ และ access control ของเครื่องปลายทาง
+ตัวอย่าง HTTPS สำหรับใช้งานเฉพาะเครื่องคือ **https://localhost/vengg3/** ต้องตั้ง certificate และความเชื่อถือบนเครื่องปลายทางตามขั้นตอนด้านล่างก่อน จึงจะเข้าได้โดยไม่มีคำเตือน ตัวติดตั้งไม่ได้ตั้ง HTTPS ให้อัตโนมัติ หากจะเปิด LAN/Internet ต้องใช้ชื่อจริง certificate ที่ผู้ใช้เชื่อถือ และ access control ของเครื่องปลายทาง
 
 ## ติดตั้งใหม่บน XAMPP ด้วย Git
 

@@ -1,6 +1,6 @@
 # ติดตั้ง Windows โดยไม่ใช้ XAMPP
 
-การอัปเดตชุดความปลอดภัย 3.0.4 และ cookie session v2: [คู่มือติดตั้งและปรับปรุง](INSTALL_UPDATE.md)
+การติดตั้ง อัปเดต cookie session v2 และ HTTPS: [คู่มือติดตั้งและปรับปรุง](INSTALL_UPDATE.md)
 
 การตั้งค่าหลัง reverse proxy และขั้นตอนอัปเดตตัวจำกัด login: [การจำกัด login และ trusted proxy](backend/LOGIN_SECURITY.md)
 

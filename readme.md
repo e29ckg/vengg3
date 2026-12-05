@@ -65,19 +65,36 @@
 
 1. คัดลอก `.env.example` เป็น `.env` ที่ root แล้วตั้ง `DB_ROOT_PASSWORD` และ `DB_PASS` เป็นรหัสใหม่ที่คาดเดายาก (`DB_USER` เป็นบัญชีเฉพาะแอป)
 2. รัน `docker compose up -d --build` ระบบจะนำเข้า `database.sql` ที่มีเฉพาะโครงสร้างและค่าเริ่มต้นเมื่อสร้าง volume ฐานข้อมูลใหม่
-3. สร้างบัญชีผู้ดูแลระบบครั้งแรก โดยกำหนด `ADMIN_PASSWORD` อย่างน้อย 12 ตัวอักษรใน environment แล้วรัน `docker compose exec -e ADMIN_PASSWORD backend php bin/create_admin.php` (สามารถกำหนด `ADMIN_USERNAME` เพิ่มได้) อย่าเก็บรหัสนี้ในไฟล์ที่ commit หรือในประวัติ shell
-4. เปิดเว็บที่ `http://localhost:8080` API สำหรับทดสอบในเครื่องอยู่ที่ `http://localhost:89/?route=test` และ phpMyAdmin สำหรับจัดการฐานข้อมูลอยู่ที่ `http://localhost:8081` (เข้าถึงได้จากเครื่องนี้เท่านั้น) เข้าสู่ระบบด้วย `DB_USER` และ `DB_PASS` ในไฟล์ `.env`
+3. รอฐานข้อมูลพร้อม แล้วสร้างบัญชีผู้ดูแลครั้งแรกด้วยรหัสผ่าน 12–72 UTF-8 bytes ผ่าน environment ตามตัวอย่าง PowerShell ด้านล่าง สคริปต์จะปฏิเสธเมื่อมีบัญชี `role=9` อยู่แล้ว
+4. เปิดเว็บที่ `http://localhost:8080` เข้าสู่ระบบด้วยชื่อ `admin` และรหัสที่ตั้งในข้อ 3 ส่วน `DB_USER` และ `DB_PASS` ใน `.env` ใช้เชื่อมฐานข้อมูลและเข้า phpMyAdmin ที่ `http://localhost:8081` เท่านั้น API สำหรับตรวจในเครื่องอยู่ที่ `http://localhost:89/?route=test` พอร์ตทั้งสาม bind เฉพาะ loopback
 
-ข้อมูลรูปภาพและ Google credentials ใช้ Docker volumes เพื่อให้ยังอยู่หลังสร้าง container ใหม่ ฐานข้อมูลใช้ `db_data` volume; การเปลี่ยนไฟล์ `database.sql` ไม่แก้ฐานข้อมูลใน volume เดิม
+ตัวอย่างสร้างผู้ดูแลบน PowerShell โดยไม่ใส่รหัสลงประวัติคำสั่ง:
+
+```powershell
+$adminSecret = Read-Host 'รหัสผ่าน admin (12–72 UTF-8 bytes)' -AsSecureString
+try {
+    $env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $adminSecret).Password
+    docker compose exec -e ADMIN_PASSWORD backend php bin/create_admin.php
+    if ($LASTEXITCODE -ne 0) { throw 'สร้างผู้ดูแลไม่สำเร็จ ตรวจผลลัพธ์ก่อนดำเนินการต่อ' }
+} finally {
+    Remove-Item Env:ADMIN_PASSWORD -ErrorAction SilentlyContinue
+    $adminSecret.Dispose()
+}
+```
+
+หากต้องการชื่ออื่น ให้ตั้งและส่ง `ADMIN_USERNAME` เพิ่มผ่าน `docker compose exec -e ADMIN_PASSWORD -e ADMIN_USERNAME ...` การเปิดใช้ผ่าน LAN/Internet ต้องตั้ง HTTPS และ trusted proxy ตาม [คู่มือ Session และ HTTPS](backend/SESSION_HTTPS.md); compose เริ่มต้นสำหรับใช้งานจากเครื่องเดียวผ่าน localhost
+
+ข้อมูลถาวรอยู่ใน volumes `db_data`, `avatars`, `google_credentials`, `document_templates` และ `security_state` ต้องสำรองข้อมูลเหล่านี้ก่อนอัปเดต; การเปลี่ยน `database.sql` ไม่แก้ฐานเดิม และ `docker compose down -v` จะลบ volumes ของระบบ
 
 ## การติดตั้งแบบไม่ใช้ Docker
 
-- ใช้ PHP 8.2 ขึ้นไป, MySQL 8 และ Node.js 22.13 ขึ้นไป
-- นำเข้า `database.sql` ในฐานข้อมูล `vengg_db` แล้วกำหนด `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` ใน environment ของ PHP
-- ใน `backend/` รัน `composer install` และตั้ง web root ไปที่ `backend/public/`
-- สำหรับ XAMPP ในเครื่องนี้มีไฟล์ `backend/src/config/database.local.php` ที่ถูก ignore จาก Git และ Docker เพื่อเก็บการเชื่อมต่อฐานข้อมูลใหม่ไว้เฉพาะเครื่อง
-- สร้างแอดมินด้วย `ADMIN_PASSWORD=... php backend/bin/create_admin.php` โดยกำหนดรหัสผ่านผ่าน environment ของ shell
-- ใน `frontend/` คัดลอก `.env.example` เป็น `.env` แล้วแก้ `VITE_API_BASE_URL` ให้ตรงกับ URL ของไดเรกทอรี `backend/public/` จากนั้นรัน `npm ci` และ `npm run dev`
+- Windows XAMPP: ใช้ [คู่มือ XAMPP](README_WINDOWS_XAMPP.md) ส่วน Apache/PHP/MySQL แยก: ใช้ [คู่มือ Native](README_WINDOWS_NATIVE_WEB.md) ซึ่งรวมข้อกำหนด PHP 8.2 ขึ้นไปและการตั้ง Apache
+- `database.sql` ใช้เฉพาะสร้างฐานใหม่ เพราะมี `DROP TABLE` ฐานเดิมให้สำรองและใช้ migration ของรุ่นนั้น ตาม [ขั้นตอนอัปเดต](INSTALL_UPDATE.md)
+- ตั้งค่าฐานผ่าน environment ของ PHP หรือ `backend/src/config/database.local.php` ตาม `database.example.php`; environment มีลำดับความสำคัญสูงกว่าไฟล์ local เก็บบัญชีเฉพาะแอปและไม่ commit ค่าลับ
+- การติดตั้งจาก source ต้องรัน `composer install --no-dev --prefer-dist --no-interaction` ใน `backend/` ส่วน Native ZIP รวม dependencies มาแล้ว
+- สร้างผู้ดูแลผ่านตัวติดตั้ง หรือใช้ตัวอย่างรับรหัสผ่านด้านบน โดยเปลี่ยนคำสั่ง Docker เป็น `php backend/bin/create_admin.php` จากราก repo (XAMPP ใช้ `C:\xampp\php\php.exe`)
+- สำหรับพัฒนา Vue ใช้ Node.js 22.13 ขึ้นไป รัน `npm ci --prefix frontend` และ `npm --prefix frontend run dev` ค่า API เริ่มต้นคือ `/api/`; Vite proxy ไป `http://127.0.0.1/vengg3` ตาม `frontend/vite.config.js` หาก Apache ใช้พอร์ตอื่น ให้ตั้ง `VITE_DEV_PROXY_TARGET` ก่อนเริ่ม Vite และลบค่า `VITE_API_BASE_URL` เก่าที่ชี้ข้าม origin เพื่อให้ cookie session ผ่าน proxy เดียวกัน
+- สำหรับใช้งานจริงที่ `/vengg3/` ใช้ build ที่มากับ Git หรือ build ด้วย `VITE_API_BASE_URL=/vengg3/api/` และ `--base=/vengg3/` ตาม [คู่มืออัปเดต](INSTALL_UPDATE.md) พร้อม HTTPS และ `.htaccess` ที่มากับโปรเจกต์
 
 ## Deploy บน XAMPP (Windows)
 
@@ -92,7 +109,7 @@
 
 หน้าเว็บ: `http://localhost:<Apache-port>/vengg3/` · API: `http://localhost:<Apache-port>/vengg3/api?route=test` ตัวติดตั้งอ่านพอร์ตจาก `httpd.conf` ให้อัตโนมัติ (ดูพอร์ตจริงจาก `httpd.conf`; เครื่องที่ตั้ง HTTPS localhost ใช้ `https://localhost/vengg3/`)
 
-เมนูตั้งค่าฐานข้อมูลจะสร้างผู้ใช้ `admin` สิทธิ์สูงสุด (`role=9`, สถานะเปิดใช้งาน) เมื่อยังไม่มีผู้ดูแล ให้ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษรในฟอร์ม ระบบเก็บเฉพาะ password hash และคงบัญชีผู้ดูแลเดิมหากมีอยู่แล้ว สำหรับการติดตั้งผ่าน CLI ใช้ `backend/bin/create_admin.php` ตามขั้นตอนด้านบน หลังติดตั้งแล้ว อย่าเปิดโฟลเดอร์โปรเจกต์นี้ผ่าน Apache โดยไม่มีไฟล์ `.htaccess` ที่สคริปต์ติดตั้งให้
+เมนูตั้งค่าฐานข้อมูลจะสร้างผู้ใช้ `admin` สิทธิ์สูงสุด (`role=9`, สถานะเปิดใช้งาน) เมื่อยังไม่มีผู้ดูแล ให้ตั้งรหัสผ่าน 12–72 UTF-8 bytes ในฟอร์ม ระบบเก็บเฉพาะ password hash และคงบัญชีผู้ดูแลเดิมหากมีอยู่แล้ว สำหรับการติดตั้งผ่าน CLI ใช้ `backend/bin/create_admin.php` ตามขั้นตอนด้านบน หลังติดตั้งแล้ว ตั้ง HTTPS และปิดตัวติดตั้งตาม [คู่มืออัปเดต](INSTALL_UPDATE.md) พร้อมเก็บ `.htaccess` ที่มากับโปรเจกต์
 
 ## การตรวจสอบ
 

@@ -1,6 +1,6 @@
 # คอนฟิก Apache/PHP/MySQL และติดตั้ง Vengg3 ผ่านหน้าเว็บ (วิธีหลัก)
 
-การอัปเดตชุดความปลอดภัย 3.0.4 และ cookie session v2: [คู่มือติดตั้งและปรับปรุง](INSTALL_UPDATE.md)
+การติดตั้ง อัปเดต cookie session v2 และ HTTPS: [คู่มือติดตั้งและปรับปรุง](INSTALL_UPDATE.md)
 
 คู่มือนี้ใช้ Windows โดยลง Apache, PHP และ MySQL แยกกัน ใช้ `vengg3-native-windows.zip` ซึ่งรวมหน้าเว็บที่ build แล้วและ PHP dependencies เครื่องปลายทางไม่ต้องมี Node.js, Composer, XAMPP หรือ Docker ต้องตั้ง Apache ให้รัน PHP ได้ก่อน จึงเปิดหน้าติดตั้งผ่านเว็บได้
 
@@ -17,6 +17,7 @@ extension=curl
 extension=mbstring
 extension=fileinfo
 extension=zip
+extension=openssl
 
 date.timezone = Asia/Bangkok
 display_errors = Off
@@ -35,7 +36,7 @@ New-Item -ItemType Directory -Path 'C:\PHP\sessions' -Force
 & 'C:\PHP\php.exe' -c 'C:\PHP\php.ini' -m
 ```
 
-ต้องมี `pdo_mysql`, `curl`, `mbstring`, `fileinfo`, `zip` ในรายการ หาก PHP แจ้งโหลด DLL ไม่ได้ ให้ตรวจ `extension_dir`, runtime และสถาปัตยกรรมให้ตรงกัน หน้าเว็บติดตั้งจะแสดง `php.ini` ที่ Apache ใช้อยู่ให้ตรวจอีกครั้ง อ้างอิง [PHP กับ Apache บน Windows](https://www.php.net/manual/en/install.windows.apache2.php) และ [วิธีเลือก php.ini](https://www.php.net/manual/en/configuration.file.php)
+ต้องมี `pdo_mysql`, `curl`, `mbstring`, `fileinfo`, `zip`, `openssl` ในรายการ หาก PHP แจ้งโหลด DLL ไม่ได้ ให้ตรวจ `extension_dir`, runtime และสถาปัตยกรรมให้ตรงกัน หน้าเว็บติดตั้งจะแสดง `php.ini` ที่ Apache ใช้อยู่ให้ตรวจอีกครั้ง อ้างอิง [PHP กับ Apache บน Windows](https://www.php.net/manual/en/install.windows.apache2.php) และ [วิธีเลือก php.ini](https://www.php.net/manual/en/configuration.file.php)
 
 ## 2. ตั้งค่า MySQL
 
@@ -100,6 +101,7 @@ ServerRoot "C:/Apache24"
 Listen 80
 ServerName localhost:80
 LoadModule rewrite_module modules/mod_rewrite.so
+LoadModule headers_module modules/mod_headers.so
 ```
 
 ให้ modules มาตรฐานของ Apache ได้แก่ alias, dir, authz_core และ authz_host เปิดใช้งานด้วย จากนั้นสร้าง `C:\Apache24\conf\extra\vengg3.conf`:
@@ -173,4 +175,4 @@ Start-Service -Name 'Apache2.4'
 | ไฟล์ส่วนตัว HTTP ไม่ใช่ 403 | ตรวจ mod_rewrite, .htaccess และ AllowOverride ห้ามกดเสร็จสิ้นจนแก้ผ่าน |
 | เขียนค่าหรือไฟล์สถานะไม่ได้ | ตรวจ NTFS permissions ของบัญชี Apache service ใน config/storage/uploads |
 
-config ตัวอย่างเปิดใช้เฉพาะเครื่องนี้ (`Require local`) หลังติดตั้ง หากจะให้ใช้ใน LAN ให้ผู้ดูแลปรับ access control/HTTPS แยกต่างหาก หน้าติดตั้งยังบังคับ localhost ใน PHP เสมอ ไม่อ่าน X-Forwarded-For เพื่ออนุญาตติดตั้ง
+config HTTP ตัวอย่างใช้เริ่มติดตั้งเฉพาะเครื่องนี้ (`Require local`) ก่อนใช้งานจริงให้ตั้ง HTTPS, certificate ที่ browser เชื่อถือ และ `APP_PUBLIC_ORIGIN` ตาม [คู่มือ Session และ HTTPS](backend/SESSION_HTTPS.md) โดยปรับ VirtualHost/พาธให้ตรงกับ Apache แยก; helper `enable-local-https.ps1` ในคู่มือกลางใช้กับ XAMPP หากจะให้ใช้ใน LAN ต้องปรับชื่อเซิร์ฟเวอร์และ access control ด้วย หน้าติดตั้งยังบังคับ localhost ใน PHP เสมอ ไม่อ่าน X-Forwarded-For เพื่ออนุญาตติดตั้ง

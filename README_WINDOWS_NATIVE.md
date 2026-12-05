@@ -1,6 +1,6 @@
 # ติดตั้งด้วย Apache + PHP + MySQL แยกบน Windows
 
-การอัปเดตชุดความปลอดภัย 3.0.4 และ cookie session v2: [คู่มือติดตั้งและปรับปรุง](INSTALL_UPDATE.md)
+การติดตั้ง อัปเดต cookie session v2 และ HTTPS: [คู่มือติดตั้งและปรับปรุง](INSTALL_UPDATE.md)
 
 ใช้ **การติดตั้งผ่านหน้าเว็บเป็นวิธีหลัก** ตาม [คู่มือคอนฟิก Apache/PHP/MySQL และ Web Installer](README_WINDOWS_NATIVE_WEB.md) ชุด `vengg3-native-windows.zip` รวม frontend ที่ build แล้วและ PHP dependencies เครื่องปลายทางไม่ต้องมี XAMPP, Docker, Node.js หรือ Composer
 

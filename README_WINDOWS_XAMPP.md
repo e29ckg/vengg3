@@ -1,6 +1,6 @@
 # ติดตั้งและอัปเดตบน Windows ด้วย XAMPP
 
-คู่มือขั้นตอนครบสำหรับรุ่น 3.0.4: [ติดตั้ง อัปเดต สำรอง และย้อนกลับ](INSTALL_UPDATE.md)
+ขั้นตอนติดตั้ง อัปเดต cookie session v2 และ HTTPS: [ติดตั้ง อัปเดต สำรอง และย้อนกลับ](INSTALL_UPDATE.md)
 
 คู่มือนี้ใช้กับ `vengg3` ที่เปิดเว็บที่ `/vengg3/` และ API ที่ `/vengg3/api/` ตัวอย่างใช้ `C:\xampp`; หากติดตั้ง XAMPP คนละที่ให้เปลี่ยนพาธตามเครื่อง
 
@@ -14,8 +14,8 @@
 
 - Windows และ XAMPP ที่มี Apache, PHP **8.2 ขึ้นไป**, MySQL/MariaDB; ควรเลือก runtime ที่ยังได้รับการสนับสนุนและทดลองย้ายฐานบน staging ก่อน
 - Node.js **22.13 ขึ้นไป**, npm และ Composer อยู่ใน `PATH` ของ PowerShell; ติดตั้ง Git หากจะ clone หรือใช้ระบบอัปเดตจาก Git หากติดตั้งเพิ่ม ให้เปิด PowerShell ใหม่ และรีสตาร์ต Apache หากใช้ตัวติดตั้งหน้าเว็บ
-- PHP extensions: `pdo_mysql`, `curl`, `mbstring`, `fileinfo`, `zip`
-- Apache เปิด `mod_rewrite` และ `AllowOverride All` สำหรับ `htdocs` แล้วรีสตาร์ต Apache
+- PHP extensions ที่ preflight ตรวจ: `pdo_mysql`, `curl`, `mbstring`, `fileinfo`, `zip`; เปิด `openssl` สำหรับการเชื่อมต่อ TLS ของ PHP ด้วย
+- Apache เปิด `mod_rewrite`, `mod_headers` และ `AllowOverride All` สำหรับโปรเจกต์; เมื่อใช้ HTTPS ตามคู่มือกลาง ต้องเปิด `mod_ssl`, `mod_env`, `mod_setenvif` ด้วย ตรวจ `httpd.exe -t` ก่อนรีสตาร์ต Apache
 - เปิด Apache และ MySQL ใน XAMPP Control Panel ตรวจพอร์ต Apache จาก `C:\xampp\apache\conf\httpd.conf` (`Listen`)
 - หากแอปและฐานอยู่เครื่องเดียวกัน ให้ MySQL รับจาก `127.0.0.1`; ใช้บัญชีฐานข้อมูลแยกสำหรับแอปที่มีสิทธิ์เท่าที่จำเป็น และตั้งรหัสผ่าน `root`
 
@@ -66,7 +66,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-xampp.ps1
 
 ## 4. ตรวจหลังติดตั้ง
 
-แทน `<พอร์ต>` ด้วยค่า `Listen` ของ Apache (ค่า HTTP เริ่มต้นมักเป็น `80`; ใช้ค่าจากเครื่องจริง ไม่ยึดพอร์ตของเครื่องอื่น)
+แทน `<พอร์ต>` ด้วยค่า `Listen` ของ Apache (ค่า HTTP เริ่มต้นมักเป็น `80`; ใช้ค่าจากเครื่องจริง ไม่ยึดพอร์ตของเครื่องอื่น) ตารางนี้สมมติว่าตั้ง HTTPS localhost และ redirect ตาม [คู่มือกลาง](INSTALL_UPDATE.md) แล้ว ตัวติดตั้งไม่ได้สร้าง certificate หรือเพิ่มความเชื่อถือให้ browser อัตโนมัติ หากใช้ชื่อเซิร์ฟเวอร์จริงให้เปลี่ยน URL ตามนั้น
 
 | URL/รายการ | ผลที่ควรได้ |
 |---|---|
